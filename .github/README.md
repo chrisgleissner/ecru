@@ -46,13 +46,8 @@ that blinks after `READY.`, waiting for you to begin.
 - **A SID player you can steer.** Hold <kbd>←</kbd> or <kbd>cursor right</kbd> to fast-forward,
   and press <kbd>,</kbd> or <kbd>Shift</kbd>+<kbd>cursor left</kbd> to rewind. Each tune plays in
   its own video standard, PAL or NTSC, and your own setting comes back when it ends.
-- **Keyboard lighting.** The 1541ultimate firmware lights only the case. Ecru lights the keys of
-  your C64 Ultimate too, with the modes of Commodore's firmware: Off, Fixed Color, SID Music,
-  Rainbow, Rainbow Sparkle, Sparkle, Default and Programmatic. SID Music lets the three voices of
-  your SID paint the keys, Rainbow and the sparkle modes colour each key on its own with sparkles
-  that fade gently in and out, and Programmatic hands every key to your own C64 programs. The case
-  lights gain Rainbow Sparkle, Sparkle and Default as well. The settings keep the names used by
-  Commodore's firmware, so apps that talk to the REST API carry on working.
+- **Keyboard lighting.** The keys light up as with Commodore's firmware: in one colour, as a
+  rainbow, with sparkles or to your SID music.
 - **Know which build you run.** System Information shows the build as *Ecru* and its date, for
   example `Firmware name: Ecru 2026-12-10`, with the 1541ultimate version it is based on below it.
   The REST API reports the same name as `firmware_name` in `/v1/info`, and the release carries
