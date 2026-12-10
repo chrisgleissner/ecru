@@ -40,8 +40,9 @@ that blinks after `READY.`, waiting for you to begin.
 
 - **Always up to date.** Ecru checks the latest 1541ultimate source every night and publishes a
   new build when the firmware changes.
-- **Online search, your way.** In the search window, press <kbd>C=</kbd>+<kbd>W</kbd> to switch
-  between Assembly64, CommoServe and an Assembly64-compatible server of your own.
+- **Online search, your way.** On the query form, press <kbd>Ctrl</kbd>+<kbd>A</kbd> to switch
+  between Assembly64, CommoServe and your custom server if configured. Press <kbd>F3</kbd>
+  on the form for search help.
 - **A SID player you can steer.** Hold <kbd>←</kbd> or <kbd>cursor right</kbd> to fast-forward,
   and press <kbd>,</kbd> or <kbd>Shift</kbd>+<kbd>cursor left</kbd> to rewind. Each tune plays in
   its own video standard, PAL or NTSC, and your own setting comes back when it ends.

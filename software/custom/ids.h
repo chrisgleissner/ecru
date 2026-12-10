@@ -10,8 +10,4 @@
 // In the two LED stores; their other items use the identifiers of led_strip.h.
 #define CFG_LIGHT_AUTO_SID       0xE0
 
-#ifndef KEY_CTRL_W
-#define KEY_CTRL_W 0x17
-#endif
-
 #endif /* CUSTOM_IDS_H_ */

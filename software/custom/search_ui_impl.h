@@ -53,7 +53,7 @@ void custom_prepare_search(UserInterface *ui)
     }
 }
 
-void custom_toggle_search_server(UserInterface *ui)
+static void custom_toggle_search_server(UserInterface *ui)
 {
     int server = ui->cfg->get_value(CFG_USERIF_SEARCH_SERVER);
     if (server == 0) {
@@ -67,15 +67,6 @@ void custom_toggle_search_server(UserInterface *ui)
     ui->cfg->set_value(CFG_USERIF_SEARCH_SERVER, server);
     ui->cfg->write();
     apply_search_server(ui);
-}
-
-void custom_toggle_search_server_from_browser(UserInterface *ui, Screen *screen)
-{
-    custom_toggle_search_server(ui);
-    int server = ui->cfg->get_value(CFG_USERIF_SEARCH_SERVER);
-    const char *message = server == 1 ? "Server: CommoServe" :
-                          server == 2 ? "Server: Custom" : "Server: Assembly64";
-    screen->set_status(message, ui->color_status);
 }
 
 void CustomAssemblySearch :: set_server_footer(void)
@@ -96,11 +87,8 @@ void CustomAssemblySearch :: init(Screen *screen, Keyboard *k)
 
 int CustomAssemblySearch :: handle_key(int c)
 {
-    if (c == KEY_CTRL_W) {
+    if (c == KEY_CTRL_A && state->level == 0) {
         custom_toggle_search_server(user_interface);
-        while (state->level > 0) {
-            state->level_up();
-        }
         state->refresh = true;
         state->do_refresh();
         set_server_footer();

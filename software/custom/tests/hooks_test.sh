@@ -28,7 +28,7 @@ expect userinterface/assembly_search.h 1 'new CustomAssemblySearch('
 # upstream's own "New Search.." action; another one would bypass the window count
 expect userinterface/assembly_search.h 1 'new AssemblySearch('
 expect userinterface/assembly_search.cc 1 '#include "../custom/search_ui_impl.h"'
-expect userinterface/tree_browser.cc 1 'custom_toggle_search_server_from_browser('
+expect userinterface/assembly_search.cc 1 'CUSTOM_SEARCH_FORM_HELP'
 expect userinterface/userinterface.cc 1 '#include "../custom/userif_config.h"'
 expect userinterface/userinterface.cc 1 'CUSTOM_USERIF_SEARCH_ITEMS'
 expect userinterface/userinterface.cc 1 'CUSTOM_HELP_SEARCH'
