@@ -1,5 +1,5 @@
 # Label only the copies embedded in the installer.
-ECRU_BUILD_DATE ?= $(shell TZ=Europe/London date +%F)
+include $(PATH_SW)/custom/build_date.mk
 ECRU_BITSTREAM_LABEL = $(PATH_SW)/custom/firmware_bitstream.py
 
 .PHONY: ecru-bitstream-label

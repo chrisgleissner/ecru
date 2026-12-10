@@ -1,5 +1,4 @@
-# The nightly workflow supplies the release date. Standalone builds use today.
-ECRU_BUILD_DATE ?= $(shell TZ=Europe/London date +%F)
+include $(PATH_SW)/custom/build_date.mk
 
 .PHONY: ecru-build-date
 $(OUTPUT)/ecru_build.h: ecru-build-date | $(OUTPUT)

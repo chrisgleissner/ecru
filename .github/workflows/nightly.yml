@@ -184,9 +184,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir dist
-          LC_ALL=C grep -aqF "Firmware name:      Ecru $ECRU_BUILD_DATE" target/u64ii/riscv/ultimate/result/ultimate.app
           cp update.ue2 dist/firmware.ue2
           cp update.cfw dist/firmware.cfw
+          # The shipped installers must carry the build name in the application
+          # and in both FPGA headers.
+          for f in dist/firmware.ue2 dist/firmware.cfw; do
+            python3 -B software/custom/firmware_bitstream.py --verify --fpga-headers 2 "$f" "$ECRU_BUILD_DATE"
+          done
           # For JTAG recovery: the application alone, loaded into RAM over JTAG.
           cp target/u64ii/riscv/ultimate/result/ultimate.bin dist/ultimate.bin
           {

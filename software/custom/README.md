@@ -33,7 +33,9 @@ release. Pull before you commit to the branch.
   since the previous published release. The release links to the installation
   and recovery guides. The build-info asset carries the checksums and provenance.
 - The London build date gives System Information, `/v1/info`, and the release
-  filename their date, even when publishing happens on a later day.
+  filename their date, even when publishing happens on a later day. A second
+  release on the same day gets the tag suffix `-2`, but its firmware name is
+  the same; `git_commit_hash` in `/v1/info` tells the two builds apart.
 - Installer copies of the FPGA headers also carry the Ecru name and build
   date. System Information labels the inherited version as **Base version**
   so firmware browsers that infer a vendor from **Software version** can
