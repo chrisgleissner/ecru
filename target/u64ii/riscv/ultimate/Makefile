@@ -261,6 +261,8 @@ LINKMETHOD = ld
 
 include ../../../common/rules.mk
 
+include $(PATH_SW)/custom/firmware_name.mk
+
 mps_png.o: mps_png.cc
 	@echo Compiling $(<F) optimized for speed
 	@$(CPP) $(CPPOPT) -O3 $(PATH_INC) -B. -c -o $(OUTPUT)/$(@F) $<

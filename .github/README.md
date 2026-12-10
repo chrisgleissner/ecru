@@ -40,17 +40,24 @@ that blinks after `READY.`, waiting for you to begin.
 
 - **Always up to date.** Ecru checks the latest 1541ultimate source every night and publishes a
   new build when the firmware changes.
-- **Online search, your way.** In the search window, press <kbd>C=</kbd>+<kbd>W</kbd> to switch
-  between Assembly64, CommoServe and an Assembly64-compatible server of your own.
+- **Online search, your way.** On the query form, press <kbd>C=</kbd>+<kbd>A</kbd> to switch
+  between Assembly64, CommoServe and your custom server if configured. Press <kbd>F3</kbd>
+  on the form for search help.
 - **A SID player you can steer.** Hold <kbd>←</kbd> or <kbd>cursor right</kbd> to fast-forward,
   and press <kbd>,</kbd> or <kbd>Shift</kbd>+<kbd>cursor left</kbd> to rewind. Each tune plays in
   its own video standard, PAL or NTSC, and your own setting comes back when it ends.
 - **Case and keyboard lighting.** Choose from Off, Fixed Color, SID Music, Rainbow, Rainbow
   Sparkle, Sparkle, Default and Programmatic. SID Music lets the three voices of your SID paint
-  the LEDs, and Programmatic hands every LED to your own C64 programs. The settings keep the names
-  used by the stock firmware, so apps that talk to the REST API carry on working.
+  the LEDs, and Programmatic hands every LED to your own C64 programs. On the keyboard, Rainbow and
+  the sparkle modes light each key on its own, and every sparkle fades gently in and out. The
+  settings keep the names used by the stock firmware, so apps that talk to the REST API carry on
+  working.
+- **Know which build you run.** System Information shows the build as *Ecru* and its date, for
+  example `Firmware name: Ecru 2026-12-10`, with the 1541ultimate version it is based on below it.
+  The REST API reports the same name as `firmware_name` in `/v1/info`, and the release carries
+  the same date.
 - **Everything else, just as you know it.** The menus, settings, file browser and REST API are
-  those of the 1541ultimate firmware.
+  those of the 1541ultimate firmware, with the additions above.
 
 ## Installing Ecru
 

@@ -11,7 +11,6 @@ static const char *search_servers[] = { "Assembly64", "CommoServe", "Custom" };
     { CFG_USERIF_SEARCH_HOST, CFG_TYPE_STRING, "Online Search Host", "%s", NULL, 0, 63, (int)"hackerswithstyle.se" },
 
 #define CUSTOM_HELP_SEARCH \
-    "F6:         Search Online Archive\n" \
-    "C= W:       Toggle archive server\n"
+    "F6:         Search Online Archive\n"
 
 #endif /* CUSTOM_USERIF_CONFIG_H_ */

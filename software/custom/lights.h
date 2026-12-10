@@ -28,13 +28,19 @@ typedef enum {
 #define LIGHT_RING            CASE_LEDS                  // colors in a controller's ring
 static_assert(KB_RING == LIGHT_RING, "both controllers have the same ring");
 
+static constexpr int rainbow_hues = 768;
+static constexpr int rainbow_position_step = 4;
+static constexpr TickType_t case_animation_ticks = pdMS_TO_TICKS(80);
+static constexpr TickType_t keyboard_animation_ticks = pdMS_TO_TICKS(20);
+static constexpr uint8_t keyboard_sparkle_fade[] = { 128, 255, 128, 0 };
+
 static const char *case_modes[] = { "Off", "Fixed Color", "SID Music", "Rainbow", "Rainbow Sparkle",
                                     "Sparkle", "Default", "Programmatic" };
+// Append Sparkle to preserve the saved keyboard mode values for Default and Programmatic.
 static const char *kb_modes[] = { "Off", "Fixed Color", "SID Music", "Rainbow", "Rainbow Sparkle",
-                                  "Default", "Programmatic" };
-// The keyboard has no "Sparkle": its values map to the modes by these tables.
+                                  "Default", "Programmatic", "Sparkle" };
 static const uint8_t case_mode_ids[] = { 0, 1, 2, 3, 4, 5, 6, 7 };
-static const uint8_t kb_mode_ids[] = { 0, 1, 2, 3, 4, 6, 7 };
+static const uint8_t kb_mode_ids[] = { 0, 1, 2, 3, 4, 6, 7, 5 };
 static const char *case_patterns[] = { "SingleColor", "Left to Right", "Right to Left", "Serpentine", "Outward" };
 static const char *kb_patterns[] = { "Single Color", "Left to Right", "Right to Left", "Outward", "Circular" };
 static const char *light_en_dis[] = { "Disabled", "Enabled" };
@@ -50,7 +56,7 @@ static const char *light_en_dis[] = { "Disabled", "Enabled" };
     { CFG_TYPE_END,        CFG_TYPE_END,   "", "", NULL, 0, 0, 0 }
 
 static struct t_cfg_definition case_light_config[] = { LIGHT_ITEMS(case_modes, 7, 6, case_patterns, 25) };
-static struct t_cfg_definition kb_light_config[] = { LIGHT_ITEMS(kb_modes, 6, 5, kb_patterns, 6) };
+static struct t_cfg_definition kb_light_config[] = { LIGHT_ITEMS(kb_modes, 7, 5, kb_patterns, 6) };
 
 // What differs between the two controllers.
 typedef struct {
@@ -59,7 +65,7 @@ typedef struct {
     uint32_t store_id;
     t_cfg_definition *items;
     const uint8_t *mode_ids;
-    uint32_t base;
+    uintptr_t base;
     int leds;
     uint8_t protocol; // LED_MAP value for normal data access
     bool green_first; // byte order of the LEDs
@@ -164,20 +170,28 @@ class Lights : public ConfigurableObject
         return tint_with_white(c, tint_factors[color_tint]);
     }
 
-    // A base color, or a rainbow, with single LEDs flashing white.
-    void sparkle_frame(bool rainbow, int phase)
+    int next_flash()
     {
         random = random * 1103515245 + 12345;
-        int flash = (random >> 16) % (2 * group.leds);
+        return (random >> 16) % (2 * group.leds);
+    }
+
+    RGB rainbow_color(int phase, int position, uint8_t white)
+    {
+        int hue_index = (phase + rainbow_hues - rainbow_position_step * position) % rainbow_hues;
+        return tint_with_white(hue_index_to_rgb(hue_index, rainbow_hues), white);
+    }
+
+    // Render a complete frame with the direct map, optionally flashing one LED.
+    void animation_frame(bool rainbow, int phase, int flash, uint8_t flash_amount)
+    {
+        int p = pattern;
+        uint8_t white = tint_factors[tint];
+        RGB base = selected_color(LIGHT_DEFAULT_COLOR, 0);
         for (int led = 0; led < group.leds; led++) {
-            RGB c = selected_color(LIGHT_DEFAULT_COLOR, 0);
-            if (rainbow) {
-                int position = group.ring_position(pattern, led);
-                c = hue_index_to_rgb((phase + 768 - 4 * position) % 768, 768);
-                c = tint_with_white(c, tint_factors[tint]);
-            }
+            RGB c = rainbow ? rainbow_color(phase, group.ring_position(p, led), white) : base;
             if (led == flash) {
-                c.r = c.g = c.b = 255;
+                c = tint_with_white(c, flash_amount);
             }
             regs[3 * led + 0] = group.green_first ? c.g : c.r;
             regs[3 * led + 1] = group.green_first ? c.r : c.g;
@@ -188,8 +202,11 @@ class Lights : public ConfigurableObject
 
     void run(void)
     {
+        const bool keyboard = index == 1;
         int phase = 0;
         int running = -1;
+        int flash = -1;
+        unsigned sparkle_step = 0;
         sid_activity_t activity = { false, 0 };
 
         setup_config_menu();
@@ -211,10 +228,12 @@ class Lights : public ConfigurableObject
                 changed = false;
                 running = now;
                 offset = 0;
-                // The sparkle modes write each LED; Programmatic leaves the C64 in charge.
+                sparkle_step = 0;
+                // Keyboard animations and the sparkle modes render each LED directly.
                 bool direct = (now == e_light_rainbow_sparkle) || (now == e_light_sparkle) ||
+                              (keyboard && now == e_light_rainbow) ||
                               (now == e_light_programmatic);
-                bool moving = (now == e_light_sid) || (now == e_light_rainbow);
+                bool moving = (now == e_light_sid) || (!keyboard && now == e_light_rainbow);
                 load_map(direct, moving ? pattern : 0);
                 if (now != e_light_programmatic) {
                     for (int i = 0; i < 3 * LIGHT_RING; i++) {
@@ -242,16 +261,29 @@ class Lights : public ConfigurableObject
                 vTaskDelay(3);
                 break;
             case e_light_rainbow:
-                phase = (phase + 4) % 768;
-                shift_in(tint_with_white(hue_index_to_rgb(phase, 768), tint_factors[tint]));
-                vTaskDelay(16);
-                break;
             case e_light_rainbow_sparkle:
-            case e_light_sparkle:
-                phase = (phase + 4) % 768;
-                sparkle_frame(running == e_light_rainbow_sparkle, phase);
-                vTaskDelay(16);
+            case e_light_sparkle: {
+                // Keep the same hue speed and spatial spacing at the faster keyboard refresh rate.
+                phase = (phase + (keyboard ? 1 : rainbow_position_step)) % rainbow_hues;
+                bool rainbow = running != e_light_sparkle;
+                if (running == e_light_rainbow) {
+                    if (keyboard) {
+                        animation_frame(true, phase, -1, 0);
+                    } else {
+                        shift_in(rainbow_color(phase, 0, tint_factors[tint]));
+                    }
+                } else if (keyboard) {
+                    if (sparkle_step == 0) {
+                        flash = next_flash();
+                    }
+                    animation_frame(rainbow, phase, flash, keyboard_sparkle_fade[sparkle_step]);
+                    sparkle_step = (sparkle_step + 1) % sizeof(keyboard_sparkle_fade);
+                } else {
+                    animation_frame(rainbow, phase, next_flash(), 255);
+                }
+                vTaskDelay(keyboard ? keyboard_animation_ticks : case_animation_ticks);
                 break;
+            }
             case e_light_off:
                 put(0, RGB { 0, 0, 0 });
                 show(0);

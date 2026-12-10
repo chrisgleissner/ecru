@@ -4,8 +4,9 @@
 # LED layouts, the Auto SID timing and the borrowed settings.
 CXX ?= g++
 
-.PHONY: test
-test:
+.PHONY: test light-effects
+test: light-effects
+	@python3 -B firmware_bitstream_test.py
 	@./hooks_test.sh
 	@./merge_upstream_test.sh
 	@./firmware_fingerprint_test.sh
@@ -15,3 +16,8 @@ test:
 	  $(CXX) -std=c++11 -fsanitize=address,undefined -fno-sanitize-recover=all \
 	    $$t.cc -o "$$tmp" && "$$tmp" || exit 1; \
 	done
+
+light-effects:
+	@tmp=$$(mktemp); trap 'rm -f "$$tmp"' EXIT; \
+	$(CXX) -std=c++11 -fsanitize=address,undefined -fno-sanitize-recover=all \
+	  -I stubs/lights light_effects_test.cc -o "$$tmp" && "$$tmp"

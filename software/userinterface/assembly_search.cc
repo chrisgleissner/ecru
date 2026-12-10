@@ -69,6 +69,7 @@ static const char *queryhelp =
         "+/-:        Change preset option.\n"
         "RUN/STOP:   Close Search\n"
         "CRSR LEFT:  Close Search\n"
+        CUSTOM_SEARCH_FORM_HELP
         "\n"
 		"Quick type: Use the keyboard to type\n"
 		"            directly in current\n"

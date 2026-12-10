@@ -165,11 +165,7 @@ LINKMETHOD = ld
 include ../../../common/rules.mk
 
 
-u64e2_50t.swp: $(FPGA_PATH)/u64e2_50t.bit
-	cp $< $(OUTPUT)/$(@F)
-
-u64e2_100t.swp: $(FPGA_PATH)/u64e2_100t.bit
-	cp $< $(OUTPUT)/$(@F)
+include $(PATH_SW)/custom/firmware_bitstream.mk
 
 #$(SWAP) -h $< $(OUTPUT)/u64.swp 220000 
 	 

@@ -47,8 +47,11 @@ The 1541ultimate firmware, built for the C64 Ultimate every night, with a few qu
 additions: a choice of online search servers, a SID player that can rewind and fast-forward, and
 case and keyboard lighting. It is a complete firmware: the FPGA image (the hardware that becomes
 the C64), the menu and drive software, and the Wi-Fi module's firmware. At the time of writing,
-its FPGA image is byte for byte the one inside Commodore's 1.2.1.
+its FPGA configuration data is byte for byte the one inside Commodore's 1.2.1.
+The installer uses the FPGA file header to carry Ecru's build name.
 
+- **Online search.** Press **C=+A** on the query form to cycle through Assembly64,
+  CommoServe and your custom server if configured. **F3** opens search help.
 - **Install:** `.cfw` or `.ue2` from the [latest release](https://github.com/chrisgleissner/ecru/releases/latest),
   with **Run Update**. See [Installing Ecru](../README.md#installing-ecru).
 - **Good to know:** unofficial and built automatically each night, so you get new work early,

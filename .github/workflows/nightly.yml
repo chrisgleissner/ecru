@@ -170,7 +170,9 @@ jobs:
       # environment variable of the runner is passed on.
       - name: Test the Assembly client and build the ue2 firmware
         run: |
-          docker run --rm --entrypoint bash -e GITHUB_ACTIONS=true \
+          ECRU_BUILD_DATE=$(TZ=Europe/London date +%F)
+          echo "ECRU_BUILD_DATE=$ECRU_BUILD_DATE" >>"$GITHUB_ENV"
+          docker run --rm --entrypoint bash -e GITHUB_ACTIONS=true -e ECRU_BUILD_DATE="$ECRU_BUILD_DATE" \
             -v "$GITHUB_WORKSPACE:/__w" -w /__w "$BUILD_IMAGE" -c '
               set -e
               git config --global --add safe.directory "*"
@@ -184,9 +186,15 @@ jobs:
           mkdir dist
           cp update.ue2 dist/firmware.ue2
           cp update.cfw dist/firmware.cfw
+          # The shipped installers must carry the build name in the application
+          # and in both FPGA headers.
+          for f in dist/firmware.ue2 dist/firmware.cfw; do
+            python3 -B software/custom/firmware_bitstream.py --verify --fpga-headers 2 "$f" "$ECRU_BUILD_DATE"
+          done
           # For JTAG recovery: the application alone, loaded into RAM over JTAG.
           cp target/u64ii/riscv/ultimate/result/ultimate.bin dist/ultimate.bin
           {
+            echo "build date:      $ECRU_BUILD_DATE"
             echo "built commit:    $MERGED"
             echo "upstream master: $UPSTREAM_SHA"
             echo "build image:     $(docker image inspect --format '{{index .RepoDigests 0}}' "$BUILD_IMAGE")"
@@ -266,7 +274,8 @@ jobs:
           needs.check.outputs.changed == 'true'
         run: |
           set -euo pipefail
-          read -r day title_date < <(TZ=Europe/London date +'%Y%m%d %-d %B %Y')
+          build_date=$(sed -n 's/^build date: *//p' dist/BUILD-INFO.txt)
+          read -r day title_date < <(TZ=Europe/London date -d "$build_date" +'%Y%m%d %-d %B %Y')
           tag="ecru-$day"
           # Tags can exist without releases, and failed asset uploads can leave drafts.
           used_tags=$(git ls-remote --tags --refs origin "refs/tags/ecru-$day*" | cut -f2 | sed 's|^refs/tags/||')
