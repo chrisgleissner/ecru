@@ -51,6 +51,5 @@ release. Pull before you commit to the branch.
 - The firmware cannot tell a C64 Ultimate from an Ultimate 64 Elite II, so every
   `ue2` build drives the C64 Ultimate's case and keyboard LEDs. On an Elite II the
   upstream LED strip settings (type and length) are not offered.
-- The shift lock LED (35) showed no light on the tested machine.
 - A U64 setting saved while a tune plays also saves the tune's video standard and
   the turbo register setting.

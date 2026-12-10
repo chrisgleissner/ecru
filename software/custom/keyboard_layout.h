@@ -2,10 +2,9 @@
 //
 // Measured on a C64 Ultimate (firmware 1.2.1) by lighting one LED at a time in
 // Programmatic mode and photographing the keyboard: 71 LEDs, one per key and
-// five under the space bar. LED 35 is at the shift lock position and showed no
-// light; LED 70 is a single light at the back, above the gap between the main
-// key block and the function keys. The horizontal positions follow the key
-// widths of the C64 keyboard.
+// five under the space bar. LED 35 is at the shift lock position. LED 70 is
+// at the back, above the gap between the main key block and the function keys.
+// The horizontal positions follow the key widths of the C64 keyboard.
 #ifndef CUSTOM_KEYBOARD_LAYOUT_H_
 #define CUSTOM_KEYBOARD_LAYOUT_H_
 
