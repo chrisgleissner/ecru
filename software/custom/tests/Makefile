@@ -6,6 +6,7 @@ CXX ?= g++
 
 .PHONY: test light-effects
 test: light-effects
+	@python3 -B firmware_bitstream_test.py
 	@./hooks_test.sh
 	@./merge_upstream_test.sh
 	@./firmware_fingerprint_test.sh

@@ -8,6 +8,7 @@
 #include "product.h"
 #include "versions.h"
 #include "gitinfo.h"
+#include "../custom/firmware_name.h"
 #include "u64.h"
 #include <string.h>
 #include <strings.h>
@@ -205,6 +206,9 @@ API_CALL(GET, info, none, NULL, ARRAY( { }))
 
     resp->json->add("product", getProductString())
         ->add("firmware_version", APPL_VERSION_ASCII)
+#ifdef ECRU_FIRMWARE_NAME
+        ->add("firmware_name", ECRU_FIRMWARE_NAME)
+#endif
         ->add("git_commit_hash", APP_VERSION_HASH)
         ->add("fpga_version", fpga_version)
 #ifdef U64

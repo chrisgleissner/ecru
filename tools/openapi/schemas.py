@@ -181,6 +181,11 @@ SCHEMAS = {
                         "description": "Full product name, including the core version on Ultimate 64 hardware.",
                     },
                     "firmware_version": {"type": "string"},
+                    "firmware_name": {
+                        "type": "string",
+                        "description": "Firmware release label when provided by the build.",
+                        "examples": ["Ecru 2026-12-08"],
+                    },
                     "git_commit_hash": {
                         "type": "string",
                         "description": (

@@ -13,6 +13,7 @@
 #include "acia.h"
 #include "versions.h"
 #include "gitinfo.h"
+#include "../custom/firmware_name.h"
 #include "u64.h"
 #include "rtc.h"
 
@@ -168,7 +169,12 @@ void SystemInfo :: generate(UserInterface *ui)
 
     buffer.format("Version Information:\n");
     buffer.format("====================\n");
+#ifdef ECRU_FIRMWARE_NAME_LINE
+    buffer.format(ECRU_FIRMWARE_NAME_LINE);
+    buffer.format(ECRU_BASE_VERSION_LINE);
+#else
     buffer.format("Software version:   " APPL_VERSION_ASCII "\n");
+#endif
     buffer.format("   Build date:      " APP_BUILD_DATE "\n");
     buffer.format("   Build machine:   " APP_BUILD_MACHINE "\n");
     buffer.format("Ultimate FPGA core: 1%02X\n", getFpgaVersion());
