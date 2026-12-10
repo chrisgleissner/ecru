@@ -45,7 +45,8 @@ the GNU GPL v3, with many contributors.
 
 The 1541ultimate firmware, built for the C64 Ultimate every night, with a few quality-of-life
 additions: a choice of online search servers, a SID player that can rewind and fast-forward, and
-case and keyboard lighting. It is a complete firmware: the FPGA image (the hardware that becomes
+keyboard lighting, which the 1541ultimate firmware does not have, with more lighting modes for the
+case. It is a complete firmware: the FPGA image (the hardware that becomes
 the C64), the menu and drive software, and the Wi-Fi module's firmware. At the time of writing,
 its FPGA configuration data is byte for byte the one inside Commodore's 1.2.1.
 The installer uses the FPGA file header to carry Ecru's build name.
