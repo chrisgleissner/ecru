@@ -8,7 +8,7 @@
 // Applies the configured server before a search window opens.
 void custom_prepare_search(UserInterface *ui);
 
-#define CUSTOM_SEARCH_FORM_HELP "CTRL+A:     Switch archive server\n"
+#define CUSTOM_SEARCH_FORM_HELP "C= A:       Switch archive server\n"
 
 // AssemblySearch with a server shortcut on the query form and a server footer.
 class CustomAssemblySearch: public AssemblySearch

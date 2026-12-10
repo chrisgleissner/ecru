@@ -50,7 +50,7 @@ the C64), the menu and drive software, and the Wi-Fi module's firmware. At the t
 its FPGA configuration data is byte for byte the one inside Commodore's 1.2.1.
 The installer uses the FPGA file header to carry Ecru's build name.
 
-- **Online search.** Press **Ctrl+A** on the query form to cycle through Assembly64,
+- **Online search.** Press **C=+A** on the query form to cycle through Assembly64,
   CommoServe and your custom server if configured. **F3** opens search help.
 - **Install:** `.cfw` or `.ue2` from the [latest release](https://github.com/chrisgleissner/ecru/releases/latest),
   with **Run Update**. See [Installing Ecru](../README.md#installing-ecru).

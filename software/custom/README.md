@@ -8,7 +8,7 @@ the host tests; the workflow runs it on every build.
 
 | Feature | Files here | Hooks in |
 |---|---|---|
-| Assembly64, CommoServe or custom search server, switched with Ctrl+A on the query form | `assembly_*`, `search_*`, `userif_config.h`, `ids.h` | `network/assembly.*`, `userinterface/` |
+| Assembly64, CommoServe or custom search server, switched with C=+A on the query form | `assembly_*`, `search_*`, `userif_config.h`, `ids.h` | `network/assembly.*`, `userinterface/` |
 | SID player rewind and fast forward; on `u64ii`, the video standard of the tune while it plays | `sid_session_*`, `sid_override.h` (the player is in `6502/sidcrt`) | `io/c64/c64_subsys.cc`, `filetypes/filetype_sid.cc`, `u64/u64_config.cc` |
 | Case and keyboard lighting | `lights*.h`, `case_layout.h`, `keyboard_layout.h`, `sid_activity.h` | `u64/led_strip.cc` |
 | Build-dated firmware name | `firmware_name.*`, `firmware_bitstream.*` | `api/routes.cc`, `userinterface/system_info.cc`, `target/u64ii/riscv/{ultimate,update}/Makefile` |
