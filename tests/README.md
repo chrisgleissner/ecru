@@ -325,8 +325,10 @@ e2e:
   g71-mfm-format-refused            .      .      x      x      x
   gmod2-eeprom-dirty                .      .      x      x      x
   ident-service-switch              .      .      x      x      x
+  iec-atn-pulse                     .      .      x      x      x
   iec-directory-rename              .      .      x      x      x
   iec-dos-commands                  .      .      x      x      x
+  iec-ide64-speeder                 .      .      x      x      x
   iec-listen-timing                 .      .      x      x      x
   iec-partition-config              .      .      x      x      x
   iec-partition-file                .      .      x      x      x
@@ -359,7 +361,9 @@ e2e:
   prg-context-menu                  .      .      x      x      x
   prg-load-path-trim                .      x      x      x      x
   printer                           .      x      x      x      x
+  printer-polled                    .      .      x      x      x
   printer-stall                     .      .      x      x      x
+  readmem-mode                      .      .      x      x      x
   readmem-writemem                  x      x      x      x      x
   registry                          x      x      x      x      x
   rel-copy                          .      .      x      x      x
@@ -419,8 +423,8 @@ soak:
   usb-keyboard-repeat               .      .      .      x      x
 
                                ------ ------ ------ ------ ------
-  suites                           16     38     95    118    118
-  suite runs                       16     38     95    236    354
+  suites                           16     38     99    122    122
+  suite runs                       16     38     99    244    366
 
 Scenario and check counts, and durations, are not shown here:
 the registry does not know them. They depend on the machine and are
