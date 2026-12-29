@@ -81,6 +81,11 @@ Ecru, the Spiffy and prkl patches, and TRX64U-MultiCore, which loads other machi
 strengths. **[Which firmware is right for you?](docs/firmware.md)** compares them side by side,
 including which of them start under TRX64U-MultiCore.
 
+Under MultiCore you can try Ecru without flashing it: each release carries `ecru.cor` (XC7A50T)
+and `ecru_100T.cor` (XC7A100T). MultiCore starts them from the SD card, and the firmware in flash
+stays as it is. Switch off and on, and you are back in the boot menu. Once Ecru is listed in the
+[MultiCore core registry](https://github.com/trx64-mc/registry), **F5** installs and updates it.
+
 ## Before you install
 
 Please take a moment to read this section. By installing Ecru, you agree to it.

@@ -1,12 +1,14 @@
 # Checks the fork's customizations: that every hook in an upstream file is still
 # in place after a merge, the automatic upstream merge,
 # the release fingerprint, the release notes, the request rewrite, the
-# LED layouts, the Auto SID timing and the borrowed settings.
+# LED layouts, the Auto SID timing, the borrowed settings and the MultiCore
+# core files.
 CXX ?= g++
 
 .PHONY: test light-effects
 test: light-effects
 	@python3 -B firmware_bitstream_test.py
+	@python3 -B multicore_cor_test.py
 	@./hooks_test.sh
 	@./merge_upstream_test.sh
 	@./firmware_fingerprint_test.sh

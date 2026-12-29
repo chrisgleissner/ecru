@@ -4,9 +4,11 @@
 #
 # GitHub cannot trigger a workflow from a push to another repository, so the
 # schedule asks upstream for its master commit. The merge is built first and
-# pushed to this branch only when the build succeeded. No secret is needed:
-# software/custom/ci/merge_upstream.sh keeps this branch's workflow files, which
-# the workflow token is allowed to push.
+# pushed to this branch only when the build succeeded. No secret is needed for
+# that: software/custom/ci/merge_upstream.sh keeps this branch's workflow files,
+# which the workflow token is allowed to push. Two optional secrets let the last
+# job enter a release into the MultiCore core registry
+# (software/custom/README.md).
 #
 # GitHub runs a schedule only from the repository's default branch.
 name: Ecru nightly
@@ -224,6 +226,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+    outputs:
+      registry_tag: ${{ steps.release.outputs.registry_tag }}
     env:
       GH_TOKEN: ${{ github.token }}
       UPSTREAM_SHA: ${{ needs.check.outputs.upstream }}
@@ -269,9 +273,12 @@ jobs:
           path: dist
 
       - name: Create the release
+        id: release
         if: >-
           steps.push.outputs.done == 'true' && needs.build.result == 'success' &&
           needs.check.outputs.changed == 'true'
+        env:
+          HAS_REGISTRY_SECRETS: ${{ secrets.REGISTRY_TOKEN != '' && secrets.REGISTRY_SSH_KEY != '' }}
         run: |
           set -euo pipefail
           build_date=$(sed -n 's/^build date: *//p' dist/BUILD-INFO.txt)
@@ -293,6 +300,20 @@ jobs:
           mv dist/ultimate.bin "dist/$tag-ultimate.bin"
           sed -e "s/  firmware\.ue2$/  $tag.ue2/" -e "s/  firmware\.cfw$/  $tag.cfw/" \
             -e "s/  ultimate\.bin$/  $tag-ultimate.bin/" dist/BUILD-INFO.txt >"dist/$tag-build-info.txt"
+          # The MultiCore core files, packed by the workflow's checkout revision.
+          # If that fails, the release comes out without them.
+          assets=("dist/$tag.cfw" "dist/$tag.ue2" "dist/$tag-ultimate.bin" "dist/$tag-build-info.txt")
+          cores=
+          if git show "$GITHUB_SHA:software/custom/ci/multicore_cor.py" | python3 -I - "$tag" "dist/$tag.cfw" dist; then
+            cores=true
+            (cd dist && sha256sum ecru.cor ecru_100T.cor) >>"dist/$tag-build-info.txt"
+            # The MultiCore core registry checks its downloads against this file.
+            (cd dist && sha256sum "$tag.cfw" "$tag.ue2" "$tag-ultimate.bin" "$tag-build-info.txt" \
+              ecru.cor ecru_100T.cor >SHA256SUMS)
+            assets+=(dist/ecru.cor dist/ecru_100T.cor dist/SHA256SUMS)
+          else
+            echo "::warning::$tag is released without MultiCore core files"
+          fi
           previous_notes=
           if [ -n "$PREVIOUS_TAG" ]; then
             previous_notes=previous.md
@@ -302,8 +323,30 @@ jobs:
           git show "$GITHUB_SHA:software/custom/ci/release_notes.sh" |
             bash -s -- "$MERGED" "$UPSTREAM_SHA" "$FINGERPRINT" "$PREVIOUS_TAG" "$previous_notes" >notes.md
           cat notes.md >>"$GITHUB_STEP_SUMMARY"
-          gh release create "$tag" "dist/$tag.cfw" "dist/$tag.ue2" "dist/$tag-ultimate.bin" \
-            "dist/$tag-build-info.txt" --repo "$GITHUB_REPOSITORY" \
+          gh release create "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" \
             --target "$MERGED" --title "Ecru $title_date$suffix" \
             --notes-file notes.md --latest
           echo "Released $tag." >>"$GITHUB_STEP_SUMMARY"
+          if [ -n "$cores" ]; then
+            if [ "$HAS_REGISTRY_SECRETS" = true ]; then
+              echo "registry_tag=$tag" >>"$GITHUB_OUTPUT"
+            else
+              echo "::notice::MultiCore registry skipped: the secrets REGISTRY_TOKEN and REGISTRY_SSH_KEY are not both set"
+            fi
+          fi
+
+  # Enters the release into the MultiCore core registry, so MultiCore offers it as
+  # an update. It comes after the release: a failure here leaves the release as it is.
+  registry:
+    needs: publish
+    if: >-
+      !cancelled() && github.repository == 'chrisgleissner/ecru' &&
+      needs.publish.result == 'success' && needs.publish.outputs.registry_tag != ''
+    permissions:
+      contents: read
+    uses: trx64-mc/registry/.github/workflows/publish-entry.yml@98b6312cf6dc8fc2303492803873b73b85a09a74
+    with:
+      release: ${{ needs.publish.outputs.registry_tag }}
+    secrets:
+      REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+      REGISTRY_SSH_KEY: ${{ secrets.REGISTRY_SSH_KEY }}

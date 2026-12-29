@@ -50,6 +50,51 @@ release. Pull before you commit to the branch.
 - `.github/workflows/pages.yml` publishes `.github/site` and `.github/assets` to
   GitHub Pages when either changes on `ecru`.
 
+## MultiCore
+
+[TRX64U-MultiCore](https://github.com/Jondalar/TRX64U-MultiCore) starts other
+firmware from the SD card and leaves the flash as it is. Each release carries
+`ecru.cor` (XC7A50T) and `ecru_100T.cor` (XC7A100T), which
+`ci/multicore_cor.py` packs from the `.cfw`: the FPGA bitstream and the
+application, both unchanged. Their SHA-256 sums are in the build-info asset and
+in `SHA256SUMS`. If packing fails, the run shows a warning and the release comes
+out without these files.
+
+The job `registry` then calls the
+[MultiCore core registry](https://github.com/trx64-mc/registry#publish-a-core),
+which opens a pull request for the entry `cores/ecru.toml`. MultiCore installs
+and updates Ecru from that entry with **F5**. The registry holds the link, size,
+SHA-256 and version, not the files. The version is
+`<year>.<month * 100 + day>.<build of the day>`: `ecru-20261229-2` is
+`2026.1229.2`.
+
+### Registry setup, once
+
+Without the two secrets the job is skipped with a notice.
+
+1. Create a signing key without a passphrase:
+   `ssh-keygen -t ed25519 -N "" -C "chrisgleissner trx64 registry signing" -f registry_key`
+2. Create a classic personal access token with the scopes `public_repo` and
+   `workflow` (GitHub: Settings, Developer settings, Personal access tokens,
+   Tokens (classic)). It must belong to `chrisgleissner`. The registry pushes
+   the entry to a fork of itself in that account. When the token expires, renew
+   the secret.
+3. Store both in this repository:
+   `gh secret set REGISTRY_SSH_KEY -R chrisgleissner/ecru < registry_key` and
+   `gh secret set REGISTRY_TOKEN -R chrisgleissner/ecru`, which asks for the token.
+4. Open a pull request on `trx64-mc/registry` that appends this to
+   `maintainers.toml`, with the line from `registry_key.pub` as `key`:
+
+   ```toml
+   [[maintainer]]
+   login = "chrisgleissner"
+   key = "ssh-ed25519 AAAA... chrisgleissner trx64 registry signing"
+   ```
+
+Once the registry's team has merged it, signed entries merge by themselves. The
+first one claims the id `ecru`. To enter a release before the next firmware
+change, run the nightly workflow with its `release` input.
+
 ## Tests
 
 `tests/e2e/io/c64/sid_seek_test.py` checks seeking on a device. It is not part of

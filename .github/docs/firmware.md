@@ -47,8 +47,8 @@ The 1541ultimate firmware, built for the C64 Ultimate every night, with a few qu
 additions: a choice of online search servers, a SID player that can rewind and fast-forward, and
 keyboard lighting, which the 1541ultimate firmware does not have, with more lighting modes for the
 case. It is a complete firmware: the FPGA image (the hardware that becomes
-the C64), the menu and drive software, and the Wi-Fi module's firmware. At the time of writing,
-its FPGA configuration data is byte for byte the one inside Commodore's 1.2.1.
+the C64), the menu and drive software, and the Wi-Fi module's firmware. Its FPGA configuration
+data is not the one inside Commodore's 1.2.1 (compared with the build of 29 December 2026).
 The installer uses the FPGA file header to carry Ecru's build name.
 
 - **Online search.** Press **C=+A** on the query form to cycle through Assembly64,
@@ -102,12 +102,12 @@ with MultiCore 0.3.0-rc2, released 30 November 2026:
 
 | Firmware | Starts under MultiCore? |
 |---|---|
-| Ecru | Expected to: its file passes MultiCore's checks in the same way as Commodore's 1.2.1, but it has not been tried on a machine yet. |
+| Ecru | Yes. The `.cfw` of 28 December 2026 was added to the boot menu of a C64 Ultimate and started. `ecru.cor`, made from the same build, starts there as well. Each release carries the `.cor` core files for MultiCore. |
 | 1541ultimate | Yes. Version 3.15a has been started on a machine. |
 | Commodore 1.1.0 | Yes, and MultiCore can also write it back to flash. |
 | Commodore 1.2.0 and 1.2.1 | Yes. Writing them back to flash is not offered yet. |
 | Spiffy | Not directly: its files carry no FPGA image, which MultiCore needs. |
-| prkl | Not directly, for the same reason. A prkl installation that was already in flash when MultiCore was installed has run as MultiCore's backup entry. A patch format for MultiCore is planned together with prkl's author. |
+| prkl | Not directly, for the same reason. A prkl installation that was already in flash when MultiCore was installed has run as MultiCore's backup entry. MultiCore can also run a patch file (`.txp`) on Commodore firmware, and prkl publishes one with its releases. |
 
 > **Careful with updates under MultiCore.** An updater or flash patch, including Ecru's, run
 > inside a firmware that MultiCore started, writes to flash and can replace MultiCore itself. One
