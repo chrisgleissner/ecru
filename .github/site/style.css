@@ -74,6 +74,9 @@ p, li { margin: 0 0 14px; }
 .grid article { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
 .grid article p { color: var(--muted); margin: 0; font-size: 16px; }
 .grid .wide { grid-column: 1 / -1; }
+.screenshots figure { margin: 0; }
+.screenshots img { display: block; max-width: 100%; height: auto; border-radius: 10px; }
+.screenshots figcaption { margin-top: 8px; color: var(--muted); font-size: 16px; }
 
 .steps { counter-reset: step; list-style: none; padding: 0; }
 .steps li { counter-increment: step; position: relative; padding-left: 52px; min-height: 36px; margin-bottom: 18px; }

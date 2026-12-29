@@ -55,6 +55,20 @@ that blinks after `READY.`, waiting for you to begin.
 - **Everything else, just as you know it.** The menus, settings, file browser and REST API are
   those of the 1541ultimate firmware, with the additions above.
 
+## What you’ll see
+
+Ecru replaces the Commodore launcher with the 1541ultimate file browser. Press the menu
+button to go straight to your drives. Choose one to browse its files, or press **F2**
+to open settings.
+
+![Ecru file browser showing example folders on the RAM disk](assets/ecru-file-browser.png)
+
+*The file browser, open on the RAM disk with a few example folders.*
+
+![Ecru settings showing the available settings categories](assets/ecru-settings.png)
+
+*The settings screen, one keypress away from the file browser.*
+
 ## Installing Ecru
 
 It takes about five minutes.
