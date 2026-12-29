@@ -8,4 +8,4 @@ $(OUTPUT)/ecru_build.h: ecru-build-date | $(OUTPUT)
 	@if cmp -s $@.tmp $@; then rm $@.tmp; else mv $@.tmp $@; fi
 
 routes.o system_info.o: $(OUTPUT)/ecru_build.h
-routes.o system_info.o: CPPOPT += -DECRU_BUILD
+product.o routes.o system_info.o: CPPOPT += -DECRU_BUILD

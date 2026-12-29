@@ -106,6 +106,15 @@ uint8_t getProductId() {
 }
 
 const char *getProductString() {
+#if defined(ECRU_BUILD) && U64 == 2
+    // Ecru targets the C64 Ultimate, which shares the MK2 board ID.
+    return "C64 Ultimate";
+#else
+    return getProductUpdateName();
+#endif
+}
+
+const char *getProductUpdateName() {
     uint8_t product = getProductId();
     if (product >= sizeof(product_name) / sizeof(char *))
         product = 0;
