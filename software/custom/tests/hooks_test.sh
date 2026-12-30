@@ -49,6 +49,10 @@ expect u64/led_strip.cc 1 '#include "../custom/lights_init.h"'
 expect u64/led_strip.cc 1 'if (custom_lights_init()) {'
 expect u64/led_strip.cc 1 '#include "../custom/lights.h"'
 expect u64/u64_config.cc 1 '#include "../custom/sid_session_u64.h"'
+expect system/product.cc 1 '#include "../custom/product_name.h"'
+expect system/product.cc 1 'return custom_product_name(getProductUpdateName());'
+# the update check must compare the upstream name, not the reported one
+expect filetypes/filetype_u2p.cc 1 'getProductUpdateName(), 16)'
 
 [ "$failed" -eq 0 ] && echo "hooks_test: OK"
 exit "$failed"

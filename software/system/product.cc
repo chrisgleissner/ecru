@@ -5,6 +5,7 @@
 #include "product.h"
 #include "small_printf.h"
 #include "u64.h"
+#include "../custom/product_name.h"
 
 // Longest supported product_name string is 17. Update below functions and callers if this increases!
 
@@ -106,12 +107,7 @@ uint8_t getProductId() {
 }
 
 const char *getProductString() {
-#if defined(ECRU_BUILD) && U64 == 2
-    // Ecru targets the C64 Ultimate, which shares the MK2 board ID.
-    return "C64 Ultimate";
-#else
-    return getProductUpdateName();
-#endif
+    return custom_product_name(getProductUpdateName());
 }
 
 const char *getProductUpdateName() {

@@ -52,6 +52,7 @@ that blinks after `READY.`, waiting for you to begin.
   example `Firmware name: Ecru 2026-12-10`, with the 1541ultimate version it is based on below it.
   The REST API reports the same name as `firmware_name` in `/v1/info`, and the release carries
   the same date.
+  The menu header and the REST API name the machine *C64 Ultimate*.
 - **Everything else, just as you know it.** The menus, settings, file browser and REST API are
   those of the 1541ultimate firmware, with the additions above.
 

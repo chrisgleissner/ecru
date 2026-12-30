@@ -12,6 +12,7 @@ the host tests; the workflow runs it on every build.
 | SID player rewind and fast forward; on `u64ii`, the video standard of the tune while it plays | `sid_session_*`, `sid_override.h` (the player is in `6502/sidcrt`) | `io/c64/c64_subsys.cc`, `filetypes/filetype_sid.cc`, `u64/u64_config.cc` |
 | Keyboard lighting, and the Rainbow Sparkle, Sparkle and Default case modes | `lights*.h`, `case_layout.h`, `keyboard_layout.h`, `sid_activity.h` | `u64/led_strip.cc` |
 | Build-dated firmware name | `firmware_name.*`, `firmware_bitstream.*` | `api/routes.cc`, `userinterface/system_info.cc`, `target/u64ii/riscv/{ultimate,update}/Makefile` |
+| The device reports the name C64 Ultimate | `product_name.h` | `system/product.cc`, `filetypes/filetype_u2p.cc` |
 
 When either lighting controller uses SID Music or Auto SID lighting, SID file
 autoconfiguration prefers an available UltiSID engine. UltiSID exposes the voice
@@ -104,6 +105,7 @@ change, run the nightly workflow with its `release` input.
 
 - The firmware cannot tell a C64 Ultimate from an Ultimate 64 Elite II, so every
   `ue2` build drives the C64 Ultimate's case and keyboard LEDs. On an Elite II the
-  upstream LED strip settings (type and length) are not offered.
+  upstream LED strip settings (type and length) are not offered. It also reports
+  the name C64 Ultimate.
 - A U64 setting saved while a tune plays also saves the tune's video standard and
   the turbo register setting.
