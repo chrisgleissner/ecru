@@ -56,7 +56,7 @@
         <article>
           <h3>Always up to date</h3>
           <p>Ecru checks the latest 1541ultimate source every night and publishes a new build when
-            the firmware changes.</p>
+            the firmware changes. See <a href="#releases-and-versions">Releases and versions</a>.</p>
         </article>
         <article>
           <h3>Online search, your way</h3>
@@ -122,6 +122,24 @@
         first.</p>
     </section>
 
+    <section id="releases-and-versions">
+      <h2>Releases and versions</h2>
+      <p>Ecru looks for changes every night at 03:00 UK time. If the firmware has changed, a new
+        release follows, usually within two hours. If nothing has changed, there is no release that
+        night. There is never more than one release a day.</p>
+      <p>The version is simply the date of the build. A build of 5 January 2027 looks like this:</p>
+      <table>
+        <thead><tr><th>Where you see it</th><th>What it says</th></tr></thead>
+        <tbody>
+          <tr><td>Download</td><td><code>ecru-20270105.cfw</code></td></tr>
+          <tr><td>System Information</td><td><code>Ecru 2027-01-05</code></td></tr>
+          <tr><td>MultiCore</td><td><code>2027.1.5</code></td></tr>
+        </tbody>
+      </table>
+      <p>A later date is always the newer build. In MultiCore, the last version of 2026 is written a
+        little differently: <code>2026.1231.1</code> is the build of 31 December 2026.</p>
+    </section>
+
     <section id="other-firmware">
       <h2>Ecru and other firmware</h2>
       <p>Your C64 Ultimate can run several firmwares: Commodore's official one, the 1541ultimate
@@ -131,8 +149,8 @@
       <p>Under MultiCore you can try Ecru without flashing it: each release carries
         <code>ecru.cor</code> (XC7A50T) and <code>ecru_100T.cor</code> (XC7A100T). MultiCore starts
         them from the SD card, and the firmware in flash stays as it is. Switch off and on, and you
-        are back in the boot menu. Once Ecru is listed in the
-        <a href="https://github.com/trx64-mc/registry">MultiCore core registry</a>,
+        are back in the boot menu. Ecru is listed in the
+        <a href="https://github.com/trx64-mc/registry">MultiCore core registry</a>, so
         <strong>F5</strong> installs and updates it.</p>
     </section>
 
@@ -183,7 +201,8 @@
           <a href="https://github.com/chrisgleissner/ecru/actions/workflows/nightly.yml">GitHub workflow</a>
           merges the latest 1541ultimate source into the <code>ecru</code> branch.</li>
         <li>It releases a new build only when something that goes into the firmware has changed. A day
-          with only documentation or test changes brings no release.</li>
+          with only documentation or test changes brings no release, and no day brings more than
+          one.</li>
         <li>The merge is pushed only once it has built, so the branch always builds.</li>
         <li>Every release names the exact source it was built from, the 1541ultimate commit it
           contains, and the SHA-256 checksum of every file.</li>
