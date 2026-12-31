@@ -66,8 +66,9 @@ The job `registry` then calls the
 which opens a pull request for the entry `cores/ecru.toml`. MultiCore installs
 and updates Ecru from that entry with **F5**. The registry holds the link, size,
 SHA-256 and version, not the files. The version is
-`<year>.<month * 100 + day>.<build of the day>`: `ecru-20261229-2` is
-`2026.1229.2`.
+`<year>.<month>.<day>-<build of the day>`: `ecru-20270105-2` is `2027.1.5-2`.
+A tenth build on one day gets no core files, because MultiCore would rank its
+version below the second build's.
 
 ### Registry setup, once
 
