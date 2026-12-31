@@ -5,8 +5,8 @@ usage: multicore_cor.py <release-tag> <installer.cfw> <out-dir>
 
 Writes ecru.cor (XC7A50T) and ecru_100T.cor (XC7A100T): each holds that part's
 FPGA bitstream and the application, both unchanged. Nothing is written unless
-both files can be made. The version is <year>.<month>.<day>-<build of the day>,
-so ecru-20270105-2 gives 2027.1.5-2.
+both files can be made. The version is the date, <year>.<month>.<day>, so
+ecru-20270105 gives 2027.1.5.
 
 The file format and the way the installer is read follow tools/cor_pack.py and
 tools/cfw_core.py of https://github.com/Jondalar/TRX64U-MultiCore (GPL v3).
@@ -34,21 +34,18 @@ PARTS = (("xc7a50t", 0x0362C093, "ecru.cor"), ("xc7a100t", 0x03631093, "ecru_100
 
 
 def release_version(tag: str) -> str:
-    """The SemVer version of a release tag; a later build of a day is newer.
+    """The SemVer version of a release tag: its date, without leading zeros.
 
-    Every build has its number, because SemVer ranks 2027.1.5-2 below 2027.1.5.
-    MultiCore compares the number as text, so a tenth build would rank below the
-    second and is refused. The registry refuses leading zeros.
+    A day has at most one release. The tag of a failed attempt can stay behind, so
+    the release may have a suffix like -2; the version leaves it out, because
+    SemVer ranks 2027.1.5-2 below 2027.1.5.
     """
-    match = re.fullmatch(r"ecru-([0-9]{4})([0-9]{2})([0-9]{2})(?:-([2-9]|[1-9][0-9]+))?", tag)
+    match = re.fullmatch(r"ecru-([0-9]{4})([0-9]{2})([0-9]{2})(?:-(?:[2-9]|[1-9][0-9]+))?", tag)
     if not match:
         raise ValueError(f"not a release tag: {tag!r}")
-    year, month, day = (int(part) for part in match.groups()[:3])
+    year, month, day = (int(part) for part in match.groups())
     date(year, month, day)
-    build = int(match.group(4) or 1)
-    if build > 9:
-        raise ValueError(f"more than 9 builds on one day: {tag!r}")
-    return f"{year}.{month}.{day}-{build}"
+    return f"{year}.{month}.{day}"
 
 
 def bitstream_at(data: bytes, pos: int):

@@ -1,6 +1,7 @@
 # Once a day: merges 1541ultimate master into the ecru branch, and when anything
 # that goes into the C64 Ultimate (ue2) firmware changed, builds it and publishes
-# an "ecru-<date>" release. A day without such a change gives no release.
+# an "ecru-<date>" release. A day without such a change gives no release, and no
+# day gives more than one: a later change waits for the next night.
 #
 # GitHub cannot trigger a workflow from a push to another repository, so the
 # schedule asks upstream for its master commit. The merge is built first and
@@ -24,7 +25,7 @@ on:
         type: boolean
         default: false
       release:
-        description: Build and release even if the firmware sources are unchanged
+        description: Release even if the firmware sources are unchanged (at most one release a day)
         type: boolean
         default: false
 
@@ -125,6 +126,13 @@ jobs:
           changed=true
           [ "$fingerprint" != "$released" ] || changed=false
           [ "$RELEASE" != "true" ] || changed=true
+          # At most one release a day. The next run still differs from the latest
+          # release, so it takes up what changed after it.
+          today=$(TZ=Europe/London date +%Y%m%d)
+          if [ "$changed" = true ] && [[ "$latest" =~ ^ecru-$today(-[0-9]+)?$ ]]; then
+            changed=false
+            echo "::notice::$latest is today's release; a further change waits for the next night"
+          fi
           build=$changed
           [ "$FORCE" != "true" ] || build=true
           {
@@ -133,7 +141,7 @@ jobs:
             echo "changed=$changed"
             echo "build=$build"
           } >>"$GITHUB_OUTPUT"
-          echo "Latest release: ${latest:-none}. Firmware changed: $changed." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Latest release: ${latest:-none}. New release: $changed." | tee -a "$GITHUB_STEP_SUMMARY"
 
   # Runs upstream code, so it has no permission to write.
   build:
@@ -284,15 +292,20 @@ jobs:
           build_date=$(sed -n 's/^build date: *//p' dist/BUILD-INFO.txt)
           read -r day title_date < <(TZ=Europe/London date -d "$build_date" +'%Y%m%d %-d %B %Y')
           tag="ecru-$day"
+          # The build date counts, and it can differ from the day of the first check.
+          published=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft | not) | .tag_name')
+          if grep -Exq "$tag(-[0-9]+)?" <<<"$published"; then
+            echo "::notice::$day already has a release; this build is not released"
+            exit 0
+          fi
           # Tags can exist without releases, and failed asset uploads can leave drafts.
           used_tags=$(git ls-remote --tags --refs origin "refs/tags/ecru-$day*" | cut -f2 | sed 's|^refs/tags/||')
           release_tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
           n=1
-          suffix=
           while grep -Fxq "$tag" <<<"$used_tags"$'\n'"$release_tags"; do
             n=$((n + 1))
             tag="ecru-$day-$n"
-            suffix=" (build $n)"
           done
           (cd dist && sed -n '/^[0-9a-f]\{64\}  /p' BUILD-INFO.txt | sha256sum --check)
           mv dist/firmware.ue2 "dist/$tag.ue2"
@@ -324,7 +337,7 @@ jobs:
             bash -s -- "$MERGED" "$UPSTREAM_SHA" "$FINGERPRINT" "$PREVIOUS_TAG" "$previous_notes" >notes.md
           cat notes.md >>"$GITHUB_STEP_SUMMARY"
           gh release create "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" \
-            --target "$MERGED" --title "Ecru $title_date$suffix" \
+            --target "$MERGED" --title "Ecru $title_date" \
             --notes-file notes.md --latest
           echo "Released $tag." >>"$GITHUB_STEP_SUMMARY"
           if [ -n "$cores" ]; then
