@@ -11,7 +11,7 @@ the projects move quickly, so their own pages always have the final word.
 |---|---|---|---|
 | [Commodore firmware](#the-official-commodore-firmware) | The firmware your C64 Ultimate came with | Commodore International Corporation | Every few months |
 | [1541ultimate](#1541ultimate) | The open-source firmware the others grew from | The 1541ultimate project | Continuous development, releases a few times a year |
-| [Ecru](#ecru) | 1541ultimate, built nightly for the C64 Ultimate, with a few extras | The Ecru project | Nightly, whenever the source changes |
+| [Ecru](#ecru) | 1541ultimate, built nightly for the C64 Ultimate, with a few extras | The Ecru project | At most one a day, when the firmware has changed |
 | [Spiffy](#spiffy) | A patch on Commodore firmware 1.1.0 | SpiffyCrew | Paused since April 2026 |
 | [prkl](#prkl) | A patch on Commodore firmware 1.2.1, continuing Spiffy | jusii | Regular releases |
 | [TRX64U-MultiCore](#trx64u-multicore) | A boot menu that loads other machines, from VIC-20 to Amiga | Jondalar | Frequent releases |
@@ -55,6 +55,8 @@ The installer uses the FPGA file header to carry Ecru's build name.
   CommoServe and your custom server if configured. **F3** opens search help.
 - **Install:** `.cfw` or `.ue2` from the [latest release](https://github.com/chrisgleissner/ecru/releases/latest),
   with **Run Update**. See [Installing Ecru](../README.md#installing-ecru).
+- **Versions:** each build is named after its date. See
+  [Releases and versions](../README.md#releases-and-versions).
 - **Good to know:** unofficial and built automatically each night, so you get new work early,
   before it has been tried as widely as an official release.
 
