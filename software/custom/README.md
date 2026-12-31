@@ -28,15 +28,16 @@ anything that goes into the firmware differs from the latest release
 U2+L FPGA project), it
 builds `u64ii`, pushes the merge to `ecru` and publishes the release
 `ecru-<date>` with `ecru-<date>.ue2`. A day without such a change gives no
-release. Pull before you commit to the branch.
+release. A day has at most one release, by default the one at 03:00; what changes
+after it is released the next night. Pull before you commit to the branch.
 
 - `ci/release_notes.sh` summarizes the 1541ultimate and Ecru firmware changes
   since the previous published release. The release links to the installation
   and recovery guides. The build-info asset carries the checksums and provenance.
 - The London build date gives System Information, `/v1/info`, and the release
-  filename their date, even when publishing happens on a later day. A second
-  release on the same day gets the tag suffix `-2`, but its firmware name is
-  the same; `git_commit_hash` in `/v1/info` tells the two builds apart.
+  filename their date, even when publishing happens on a later day. A tag
+  suffix such as `-2` only appears when an earlier attempt of that day failed
+  and left its tag or a draft behind.
 - Installer copies of the FPGA headers also carry the Ecru name and build
   date. System Information labels the inherited version as **Base version**
   so firmware browsers that infer a vendor from **Software version** can
@@ -47,6 +48,7 @@ release. Pull before you commit to the branch.
   by hand, resolve and push.
 - Start the workflow by hand to release ahead of the nightly run. Its `release` input releases
   even when the firmware is unchanged, for example after a change to the release files.
+  Neither gives a second release on a day that has one.
 - GitHub runs the schedule only while `ecru` is the default branch.
 - `.github/workflows/pages.yml` publishes `.github/site` and `.github/assets` to
   GitHub Pages when either changes on `ecru`.
@@ -65,10 +67,8 @@ The job `registry` then calls the
 [MultiCore core registry](https://github.com/trx64-mc/registry#publish-a-core),
 which opens a pull request for the entry `cores/ecru.toml`. MultiCore installs
 and updates Ecru from that entry with **F5**. The registry holds the link, size,
-SHA-256 and version, not the files. The version is
-`<year>.<month>.<day>-<build of the day>`: `ecru-20270105-2` is `2027.1.5-2`.
-A tenth build on one day gets no core files, because MultiCore would rank its
-version below the second build's.
+SHA-256 and version, not the files. The version is the date without leading
+zeros, `<year>.<month>.<day>`: `ecru-20270105` is `2027.1.5`.
 
 ### Registry setup, once
 

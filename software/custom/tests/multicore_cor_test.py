@@ -39,24 +39,19 @@ def records(data):
     return result
 
 
-def rank(version):
-    """The order MultiCore gives versions: three numbers, then the build as text."""
-    numbers, build = version.split("-")
-    return tuple(int(part) for part in numbers.split(".")), build
-
-
-# Versions rise with every release, including a second build of one day.
-tags = ("ecru-20270101", "ecru-20270101-2", "ecru-20270101-9", "ecru-20270102", "ecru-20270110",
+# Versions rise with every release. A day has one, so the version is the date.
+tags = ("ecru-20270101", "ecru-20270102", "ecru-20270109", "ecru-20270110",
         "ecru-20270201", "ecru-20270930", "ecru-20271001", "ecru-20280101")
 versions = [release_version(tag) for tag in tags]
-assert versions[:2] == ["2027.1.1-1", "2027.1.1-2"]
-assert release_version("ecru-20271231") == "2027.12.31-1"
-ranks = [rank(version) for version in versions]
-assert ranks == sorted(set(ranks))
+assert versions[:2] == ["2027.1.1", "2027.1.2"]
+assert release_version("ecru-20271231") == "2027.12.31"
+# The suffix after a failed attempt is not part of the version.
+assert release_version("ecru-20270101-2") == release_version("ecru-20270101-10") == "2027.1.1"
+numbers = [tuple(int(part) for part in version.split(".")) for version in versions]
+assert numbers == sorted(set(numbers))
 # The last release in the old format, 2026.1231.1, is older than all of them.
-assert ranks[0][0] > (2026, 1231, 1)
-for tag in ("vanilla-20261229", "ecru-20261301", "ecru-20261229-1", "ecru-2026122", "ecru-20261229-2x",
-            "ecru-20270101-10"):
+assert numbers[0] > (2026, 1231, 1)
+for tag in ("vanilla-20261229", "ecru-20261301", "ecru-20261229-1", "ecru-2026122", "ecru-20261229-2x"):
     try:
         release_version(tag)
     except ValueError:
@@ -73,7 +68,7 @@ for name, fpga, idcode, bit in (("ecru.cor", "xc7a50t", "0362c093", small),
     assert sorted(content) == [1, 3, 5]
     assert content[3] == app and content[5] == bit
     manifest = json.loads(content[1])
-    assert (manifest["id"], manifest["version"]) == ("ecru", "2026.12.29-1")
+    assert (manifest["id"], manifest["version"]) == ("ecru", "2026.12.29")
     assert (manifest["fpga"], manifest["idcode"]) == (fpga, idcode)
     assert manifest["app_sha256"] == hashlib.sha256(app).hexdigest()
     assert manifest["bit_sha256"] == hashlib.sha256(bit).hexdigest()
